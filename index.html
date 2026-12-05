@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciBowl Pro — National Science Bowl Trainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131a2a;
+            --bg-card: #192236;
+            --bg-hover: #222e47;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #29354d;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --team-a: #3b82f6;
+            --team-b: #a855f7;
+            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-hover: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #cbd5e1;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-glow: rgba(37, 99, 235, 0.15);
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --team-a: #2563eb;
+            --team-b: #9333ea;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+        .brand-badge {
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: white;
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .nav-btn:hover { background: var(--bg-hover); }
+        .nav-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1120px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards & Grid */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+
+        /* Form Controls & Pills */
+        .setting-group { margin-bottom: 1.25rem; }
+        .setting-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .pill {
+            padding: 0.5rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .pill:hover { border-color: var(--accent); color: var(--text-primary); }
+        .pill.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .input-field, select {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .input-field:focus { outline: none; border-color: var(--accent); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #4f46e5);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px var(--accent-glow); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* Arena / Gameplay */
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .team-box {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .team-box.active-turn { border-color: var(--accent); background: var(--accent-glow); }
+        .team-box.team-b.active-turn { border-color: var(--team-b); background: rgba(168, 85, 247, 0.15); }
+        .score-num { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 700; }
+
+        .timer-ring {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 0.5rem 1.1rem;
+            border-radius: 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            min-width: 90px;
+        }
+        .timer-ring.urgent { color: var(--danger); border-color: var(--danger); animation: pulse 0.8s infinite; }
+        @keyframes pulse { 50% { opacity: 0.6; } }
+
+        .q-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+        .badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .badge-tossup { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .badge-bonus { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+        .badge-cat { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-src { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+            line-height: 1.65;
+            margin: 1.25rem 0;
+            min-height: 85px;
+        }
+
+        .buzzer-bar {
+            display: flex;
+            gap: 1rem;
+            margin: 1.25rem 0;
+        }
+        .buzz-btn {
+            flex: 1;
+            padding: 1.1rem;
+            border-radius: 12px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .buzz-btn:active { transform: scale(0.98); }
+        .buzz-a { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .buzz-b { background: linear-gradient(135deg, #9333ea, #7e22ce); }
+        .buzz-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .answer-box {
+            display: flex;
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+        .mic-btn {
+            padding: 0 1.1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        .mic-btn.listening {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        .feedback-banner {
+            margin-top: 1.25rem;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            font-weight: 600;
+            display: none;
+        }
+        .feedback-banner.correct { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: var(--success); }
+        .feedback-banner.wrong { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: var(--danger); }
+
+        /* Study Bank & Review */
+        .review-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+        .review-item:last-child { border-bottom: none; }
+        .bookmark-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .bookmark-btn.saved {
+            border-color: var(--warning);
+            color: var(--warning);
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .upload-zone:hover { border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <span class="brand-badge">DOE NSB</span>
+        <span>SciBowl Pro</span>
+    </div>
+    <div class="nav-actions">
+        <button class="nav-btn active" id="nav-setup" onclick="switchView('setup')">⚙️ Setup Match</button>
+        <button class="nav-btn" id="nav-arena" onclick="switchView('arena')">⚡ Arena</button>
+        <button class="nav-btn" id="nav-bank" onclick="switchView('bank')">📚 Study Bank (<span id="bank-count">0</span>)</button>
+        <button class="nav-btn" id="nav-review" onclick="switchView('review')">📊 Session Review</button>
+        <button class="nav-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode">☀️</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- 1. SETUP VIEW -->
+    <div id="view-setup" class="view active">
+        <div class="grid-2">
+            <!-- Left Column: Match Rules -->
+            <div class="card">
+                <div class="card-title">1. Match Configuration</div>
+
+                <div class="setting-group">
+                    <span class="setting-label">Game Mode</span>
+                    <div class="pill-group" data-setting="mode">
+                        <div class="pill selected" data-val="solo" onclick="selectSingle(this)">👤 Solo Practice</div>
+                        <div class="pill" data-val="contest" onclick="selectSingle(this)">⚔️ Contest (2-Team Multiplayer)</div>
+                    </div>
+                </div>
+
+                <div id="team-names-box" style="display:none; margin-bottom:1.25rem;" class="grid-2">
+                    <div>
+                        <span class="setting-label">Team A Name (Buzz: Key 'A')</span>
+                        <input type="text" id="team-a-input" class="input-field" value="Team Alpha">
+                    </div>
+                    <div>
+                        <span class="setting-label">Team B Name (Buzz: Key 'L')</span>
+                        <input type="text" id="team-b-input" class="input-field" value="Team Beta">
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <span class="setting-label">Question Types</span>
+                    <div class="pill-group" data-setting="qTypes">
+                        <div class="pill selected" data-val="both" onclick="selectSingle(this)">Tossup + Bonus</div>
+                        <div class="pill" data-val="tossup" onclick="selectSingle(this)">Tossup Only</div>
+                        <div class="pill" data-val="bonus" onclick="selectSingle(this)">Bonus Only</div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <span class="setting-label">Difficulty Level</span>
+                    <div class="pill-group" data-setting="difficulty">
+                        <div class="pill" data-val="Middle School" onclick="selectSingle(this)">Middle School</div>
+                        <div class="pill selected" data-val="High School" onclick="selectSingle(this)">High School</div>
+                        <div class="pill" data-val="Collegiate/National" onclick="selectSingle(this)">National Finals</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="setting-group">
+                        <span class="setting-label">Timer Setting</span>
+                        <div class="pill-group" data-setting="timed">
+                            <div class="pill selected" data-val="true" onclick="selectSingle(this)">⏱️ Timed (5s / 20s)</div>
+                            <div class="pill" data-val="false" onclick="selectSingle(this)">♾️ Untimed</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <span class="setting-label">Interrupt Penalties (-4 pts)</span>
+                        <div class="pill-group" data-setting="penalties">
+                            <div class="pill selected" data-val="true" onclick="selectSingle(this)">⚠️ Yes Penalties</div>
+                            <div class="pill" data-val="false" onclick="selectSingle(this)">🛡️ No Penalties</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="setting-group">
+                        <span class="setting-label">Moderator Voice (Read Aloud)</span>
+                        <div class="pill-group" data-setting="tts">
+                            <div class="pill selected" data-val="true" onclick="selectSingle(this)">🔊 Read Aloud ON</div>
+                            <div class="pill" data-val="false" onclick="selectSingle(this)">🔇 Mute</div>
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <span class="setting-label">Number of Rounds</span>
+                        <select id="round-count">
+                            <option value="5">5 Rounds</option>
+                            <option value="10" selected>10 Rounds</option>
+                            <option value="15">15 Rounds</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Topics, Source & PDF Upload -->
+            <div>
+                <div class="card">
+                    <div class="card-title">2. Custom Topic Selection</div>
+                    <div class="pill-group" id="topic-pills">
+                        <div class="pill selected" data-topic="Biology" onclick="toggleMulti(this)">🧬 Biology</div>
+                        <div class="pill selected" data-topic="Chemistry" onclick="toggleMulti(this)">⚗️ Chemistry</div>
+                        <div class="pill selected" data-topic="Physics" onclick="toggleMulti(this)">⚛️ Physics</div>
+                        <div class="pill selected" data-topic="Earth and Space" onclick="toggleMulti(this)">🪐 Earth & Space</div>
+                        <div class="pill selected" data-topic="Mathematics" onclick="toggleMulti(this)">📐 Mathematics</div>
+                        <div class="pill selected" data-topic="Energy" onclick="toggleMulti(this)">⚡ Energy</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">3. Question Source & Custom Packets</div>
+                    <div class="setting-group">
+                        <span class="setting-label">Question Origin</span>
+                        <div class="pill-group" data-setting="sourceMode">
+                            <div class="pill selected" data-val="AI" onclick="selectSingle(this)">🤖 AI Generated Only</div>
+                            <div class="pill" data-val="PDF" onclick="selectSingle(this)">📄 Exact PDF Packet Only</div>
+                            <div class="pill" data-val="AI+PDF" onclick="selectSingle(this)">🔀 AI + PDF Hybrid</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <span class="setting-label">Upload Custom DOE Science Bowl PDF Packet</span>
+                        <div class="upload-zone" onclick="document.getElementById('pdf-file-input').click()">
+                            <p style="font-weight:600; margin-bottom:0.25rem;">📥 Click to upload PDF packet</p>
+                            <p style="font-size:0.8rem; color:var(--text-secondary);">Extracts exact Toss-up and Bonus questions automatically</p>
+                            <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="uploadPacket(this)">
+                        </div>
+                        <p id="upload-status" style="font-size:0.85rem; margin-top:0.6rem; color:var(--success);"></p>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="start-btn" style="width:100%; padding:1.1rem; font-size:1.1rem;" onclick="startSession()">
+                    🚀 Launch Science Bowl Session
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ARENA VIEW -->
+    <div id="view-arena" class="view">
+        <div class="scoreboard">
+            <div class="team-box active-turn" id="score-box-a">
+                <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);" id="display-name-a">SOLO PLAYER</div>
+                <div class="score-num" id="score-a">0</div>
+            </div>
+
+            <div style="text-align:center;">
+                <div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.25rem;" id="round-indicator">ROUND 1 / 10</div>
+                <div class="timer-ring" id="timer-display">--</div>
+            </div>
+
+            <div class="team-box team-b" id="score-box-b" style="text-align:right; visibility:hidden;">
+                <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);" id="display-name-b">TEAM BETA</div>
+                <div class="score-num" id="score-b">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="q-meta">
+                <span class="badge badge-tossup" id="q-stage-badge">TOSS-UP (4 PTS)</span>
+                <span class="badge badge-cat" id="q-cat-badge">PHYSICS</span>
+                <span class="badge" style="background:var(--bg-primary); border:1px solid var(--border-color);" id="q-type-badge">SHORT ANSWER</span>
+                <span class="badge badge-src" id="q-src-badge">AI</span>
+                <div style="margin-left:auto; display:flex; gap:0.5rem;">
+                    <button class="bookmark-btn" onclick="replaySpeech()">🔊 Re-read</button>
+                    <button class="bookmark-btn" id="arena-bookmark-btn" onclick="toggleCurrentBookmark()">⭐ Save to Study Bank</button>
+                </div>
+            </div>
+
+            <div class="question-text" id="question-display">
+                Press "Launch Science Bowl Session" in Setup to begin!
+            </div>
+
+            <!-- Buzzer Controls -->
+            <div class="buzzer-bar" id="buzzer-controls">
+                <button class="buzz-btn buzz-a" id="buzz-btn-a" onclick="handleBuzz('A')">🔔 BUZZ IN (Space / A)</button>
+                <button class="buzz-btn buzz-b" id="buzz-btn-b" style="display:none;" onclick="handleBuzz('B')">🔔 TEAM B BUZZ (L)</button>
+            </div>
+
+            <!-- Answer Submission -->
+            <div id="answer-controls" style="display:none;">
+                <div style="font-size:0.85rem; font-weight:700; color:var(--accent); margin-bottom:0.4rem;" id="answering-team-label">
+                    Answering: Player
+                </div>
+                <div class="answer-box">
+                    <input type="text" id="answer-input" class="input-field" placeholder="Type your answer or click the mic to speak..." onkeydown="if(event.key==='Enter') submitAnswer()">
+                    <button class="mic-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Speak Answer">🎤</button>
+                    <button class="btn-primary" id="submit-ans-btn" onclick="submitAnswer()">Submit</button>
+                </div>
+            </div>
+
+            <!-- Feedback & Next -->
+            <div class="feedback-banner" id="feedback-box"></div>
+
+            <div style="margin-top:1.25rem; display:flex; justify-content:flex-end; gap:0.75rem;">
+                <button class="nav-btn" id="skip-btn" onclick="skipQuestion()">⏭️ Skip / Reveal</button>
+                <button class="btn-primary" id="next-btn" style="display:none;" onclick="advanceStage()">Continue ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. STUDY BANK VIEW -->
+    <div id="view-bank" class="view">
+        <div class="card">
+            <div class="card-title">
+                <span>📚 Saved Study Bank</span>
+                <button class="nav-btn" onclick="clearStudyBank()" style="color:var(--danger);">🗑️ Clear All</button>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+                Star any question during a match or session review to save it here for targeted revision.
+            </p>
+            <div id="study-bank-list"></div>
+        </div>
+    </div>
+
+    <!-- 4. SESSION REVIEW VIEW -->
+    <div id="view-review" class="view">
+        <div class="card">
+            <div class="card-title">
+                <span>📊 Session Performance & Review</span>
+                <button class="btn-primary" onclick="switchView('setup')">🔄 New Session</button>
+            </div>
+            <div class="grid-3" style="margin-bottom:1.5rem;">
+                <div class="card" style="margin:0; background:var(--bg-primary);">
+                    <div class="setting-label">Final Score</div>
+                    <div class="score-num" id="rev-score">0</div>
+                </div>
+                <div class="card" style="margin:0; background:var(--bg-primary);">
+                    <div class="setting-label">Accuracy</div>
+                    <div class="score-num" id="rev-accuracy">0%</div>
+                </div>
+                <div class="card" style="margin:0; background:var(--bg-primary);">
+                    <div class="setting-label">Questions Attempted</div>
+                    <div class="score-num" id="rev-total">0</div>
+                </div>
+            </div>
+            <div id="review-history-list"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- State Management ---
+    let config = {
+        mode: 'solo',
+        qTypes: 'both',
+        difficulty: 'High School',
+        timed: true,
+        penalties: true,
+        tts: true,
+        sourceMode: 'AI'
+    };
+
+    let session = {
+        questions: [],
+        currentIndex: 0,
+        stage: 'tossup', // 'tossup' or 'bonus'
+        scores: { A: 0, B: 0 },
+        names: { A: 'Solo Player', B: 'Team Beta' },
+        activeTeam: 'A',
+        buzzed: false,
+        lockedOutTeams: [],
+        questionFinishedReading: false,
+        timerInterval: null,
+        readInterval: null,
+        timeLeft: 0,
+        history: []
+    };
+
+    let studyBank = JSON.parse(localStorage.getItem('scibowl_bank') || '[]');
+    updateBankCount();
+
+    // --- UI & Theme Helpers ---
+    function toggleTheme() {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        document.getElementById('theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+
+    function switchView(viewName) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        const navBtn = document.getElementById(`nav-${viewName}`);
+        if (navBtn) navBtn.classList.add('active');
+
+        if (viewName === 'bank') renderStudyBank();
+        if (viewName === 'review') renderReview();
+    }
+
+    function selectSingle(el) {
+        const group = el.parentElement;
+        group.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+        el.classList.add('selected');
+
+        const setting = group.getAttribute('data-setting');
+        let val = el.getAttribute('data-val');
+        if (val === 'true') val = true;
+        if (val === 'false') val = false;
+        config[setting] = val;
+
+        if (setting === 'mode') {
+            document.getElementById('team-names-box').style.display = val === 'contest' ? 'grid' : 'none';
+        }
+    }
+
+    function toggleMulti(el) {
+        const selectedCount = el.parentElement.querySelectorAll('.pill.selected').length;
+        if (el.classList.contains('selected') && selectedCount === 1) return; // Keep at least 1 topic
+        el.classList.toggle('selected');
+    }
+
+    // --- PDF Packet Upload ---
+    async function uploadPacket(input) {
+        if (!input.files || !input.files[0]) return;
+        const statusEl = document.getElementById('upload-status');
+        statusEl.style.color = 'var(--warning)';
+        statusEl.textContent = '⏳ Parsing PDF packet...';
+
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+        formData.append('difficulty', config.difficulty);
+
+        try {
+            const res = await fetch('/api/upload_pdf', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+            statusEl.style.color = 'var(--success)';
+            statusEl.textContent = `✅ ${data.message}`;
+        } catch (err) {
+            statusEl.style.color = 'var(--danger)';
+            statusEl.textContent = `❌ ${err.message}`;
+        }
+    }
+
+    // --- Session Initialization ---
+    async function startSession() {
+        const btn = document.getElementById('start-btn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Preparing Questions...';
+
+        const selectedTopics = Array.from(document.querySelectorAll('#topic-pills .pill.selected'))
+            .map(el => el.getAttribute('data-topic'));
+        const count = parseInt(document.getElementById('round-count').value);
+
+        try {
+            const res = await fetch('/api/generate_questions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    topics: selectedTopics,
+                    source_mode: config.sourceMode,
+                    difficulty: config.difficulty,
+                    count: count
+                })
+            });
+            const data = await res.json();
+            if (!data.questions || !data.questions.length) {
+                alert('No questions available for the selected filters.');
+                return;
+            }
+
+            session.questions = data.questions;
+            session.currentIndex = 0;
+            session.scores = { A: 0, B: 0 };
+            session.history = [];
+            session.names.A = config.mode === 'contest' ? (document.getElementById('team-a-input').value || 'Team Alpha') : 'Solo Player';
+            session.names.B = document.getElementById('team-b-input').value || 'Team Beta';
+
+            // Configure Arena UI for Solo vs Contest
+            document.getElementById('display-name-a').textContent = session.names.A.toUpperCase();
+            document.getElementById('display-name-b').textContent = session.names.B.toUpperCase();
+            document.getElementById('score-box-b').style.visibility = config.mode === 'contest' ? 'visible' : 'hidden';
+            document.getElementById('buzz-btn-b').style.display = config.mode === 'contest' ? 'block' : 'none';
+            document.getElementById('buzz-btn-a').textContent = config.mode === 'contest' ? `🔔 ${session.names.A} BUZZ (A)` : '🔔 BUZZ IN (Space)';
+
+            updateScoreboard();
+            switchView('arena');
+            loadCurrentQuestion(config.qTypes === 'bonus' ? 'bonus' : 'tossup');
+        } catch (err) {
+            alert('Error starting session: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🚀 Launch Science Bowl Session';
+        }
+    }
+
+    // --- Gameplay Flow ---
+    function loadCurrentQuestion(stage) {
+        clearTimers();
+        window.speechSynthesis.cancel();
+
+        if (session.currentIndex >= session.questions.length) {
+            switchView('review');
+            return;
+        }
+
+        const q = session.questions[session.currentIndex];
+        session.stage = stage;
+        session.buzzed = false;
+        session.lockedOutTeams = [];
+        session.questionFinishedReading = false;
+
+        document.getElementById('round-indicator').textContent = `ROUND ${session.currentIndex + 1} / ${session.questions.length}`;
+        const stageBadge = document.getElementById('q-stage-badge');
+        stageBadge.textContent = stage === 'tossup' ? 'TOSS-UP (4 PTS)' : 'BONUS (10 PTS)';
+        stageBadge.className = `badge ${stage === 'tossup' ? 'badge-tossup' : 'badge-bonus'}`;
+
+        document.getElementById('q-cat-badge').textContent = q.category;
+        document.getElementById('q-type-badge').textContent = stage === 'tossup' ? q.tossup_type : q.bonus_type;
+        document.getElementById('q-src-badge').textContent = q.source;
+
+        // Reset controls
+        document.getElementById('feedback-box').className = 'feedback-banner';
+        document.getElementById('feedback-box').textContent = '';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('skip-btn').style.display = 'inline-flex';
+        document.getElementById('answer-input').value = '';
+
+        updateBookmarkButtonState();
+
+        const fullText = stage === 'tossup' ? q.tossup_question : q.bonus_question;
+
+        if (stage === 'tossup') {
+            document.getElementById('buzzer-controls').style.display = 'flex';
+            document.getElementById('answer-controls').style.display = 'none';
+            document.getElementById('buzz-btn-a').disabled = false;
+            document.getElementById('buzz-btn-b').disabled = false;
+            streamQuestionText(fullText, 5);
+        } else {
+            // Bonus goes directly to the team that won the tossup (or Team A in bonus-only/solo)
+            document.getElementById('buzzer-controls').style.display = 'none';
+            document.getElementById('answer-controls').style.display = 'block';
+            document.getElementById('answering-team-label').textContent = `Bonus Team: ${session.names[session.activeTeam]}`;
+            document.getElementById('answer-input').focus();
+            streamQuestionText(fullText, 20);
+        }
+    }
+
+    function streamQuestionText(text, postReadSeconds) {
+        const display = document.getElementById('question-display');
+        const words = text.split(' ');
+        let idx = 0;
+        display.textContent = '';
+
+        if (config.tts) {
+            speakText(text);
+        }
+
+        // Progressive word reveal simulates live moderator reading (allows interrupt detection)
+        session.readInterval = setInterval(() => {
+            if (idx < words.length) {
+                display.textContent += (idx === 0 ? '' : ' ') + words[idx];
+                idx++;
+            } else {
+                clearInterval(session.readInterval);
+                session.questionFinishedReading = true;
+                if (config.timed) startCountdown(postReadSeconds);
+            }
+        }, 160);
+    }
+
+    function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        // Clean W) X) Y) Z) for smoother speech
+        const clean = text.replace(/W\)/g, 'W.').replace(/X\)/g, 'X.').replace(/Y\)/g, 'Y.').replace(/Z\)/g, 'Z.');
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.rate = 1.05;
+        window.speechSynthesis.speak(utter);
+    }
+
+    function replaySpeech() {
+        const q = session.questions[session.currentIndex];
+        if (!q) return;
+        const text = session.stage === 'tossup' ? q.tossup_question : q.bonus_question;
+        speakText(text);
+    }
+
+    function startCountdown(seconds) {
+        clearInterval(session.timerInterval);
+        session.timeLeft = seconds;
+        const timerEl = document.getElementById('timer-display');
+        timerEl.textContent = `${session.timeLeft}s`;
+        timerEl.classList.remove('urgent');
+
+        session.timerInterval = setInterval(() => {
+            session.timeLeft--;
+            timerEl.textContent = `${session.timeLeft}s`;
+            if (session.timeLeft <= 3) timerEl.classList.add('urgent');
+
+            if (session.timeLeft <= 0) {
+                clearInterval(session.timerInterval);
+                handleTimeout();
+            }
+        }, 1000);
+    }
+
+    function clearTimers() {
+        clearInterval(session.timerInterval);
+        clearInterval(session.readInterval);
+        const timerEl = document.getElementById('timer-display');
+        timerEl.textContent = config.timed ? '--' : '∞';
+        timerEl.classList.remove('urgent');
+    }
+
+    function handleBuzz(team) {
+        if (session.stage !== 'tossup' || session.buzzed || session.lockedOutTeams.includes(team)) return;
+
+        session.buzzed = true;
+        session.activeTeam = team;
+        clearInterval(session.readInterval);
+        window.speechSynthesis.cancel();
+
+        // Highlight active team
+        document.getElementById('score-box-a').classList.toggle('active-turn', team === 'A');
+        document.getElementById('score-box-b').classList.toggle('active-turn', team === 'B');
+
+        document.getElementById('buzzer-controls').style.display = 'none';
+        document.getElementById('answer-controls').style.display = 'block';
+        document.getElementById('answering-team-label').textContent =
+            `Answering: ${session.names[team]} ${!session.questionFinishedReading ? '(INTERRUPT)' : ''}`;
+
+        const inp = document.getElementById('answer-input');
+        inp.value = '';
+        inp.focus();
+
+        if (config.timed) startCountdown(8);
+    }
+
+    async function submitAnswer() {
+        const inp = document.getElementById('answer-input');
+        const userAns = inp.value.trim();
+        if (!userAns) return;
+
+        clearTimers();
+        const submitBtn = document.getElementById('submit-ans-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Judging...';
+
+        const q = session.questions[session.currentIndex];
+        const qText = session.stage === 'tossup' ? q.tossup_question : q.bonus_question;
+        const offAns = session.stage === 'tossup' ? q.tossup_answer : q.bonus_answer;
+        const qType = session.stage === 'tossup' ? q.tossup_type : q.bonus_type;
+
+        try {
+            const res = await fetch('/api/grade_answer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: qText,
+                    official_answer: offAns,
+                    user_answer: userAns,
+                    q_type: qType
+                })
+            });
+            const grade = await res.json();
+            processGradeResult(grade.is_correct, userAns, offAns, grade.explanation);
+        } catch (err) {
+            processGradeResult(false, userAns, offAns, 'Network grading error.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit';
+        }
+    }
+
+    function processGradeResult(isCorrect, userAns, officialAns, explanation) {
+        const q = session.questions[session.currentIndex];
+        const team = session.activeTeam;
+        const isInterrupt = (session.stage === 'tossup' && !session.questionFinishedReading);
+        let delta = 0;
+
+        // Reveal full question text
+        document.getElementById('question-display').textContent =
+            session.stage === 'tossup' ? q.tossup_question : q.bonus_question;
+
+        if (isCorrect) {
+            delta = session.stage === 'tossup' ? 4 : 10;
+            session.scores[team] += delta;
+            showFeedback(true, `✅ Correct (+${delta} pts)! Official Answer: ${officialAns}. ${explanation}`);
+        } else {
+            if (isInterrupt && config.penalties) {
+                delta = -4;
+                session.scores[team] += delta;
+            }
+            showFeedback(false, `❌ Incorrect${delta < 0 ? ' (Interrupt Penalty -4 pts)' : ''}. Official Answer: ${officialAns}. ${explanation}`);
+        }
+
+        updateScoreboard();
+
+        session.history.push({
+            round: session.currentIndex + 1,
+            stage: session.stage.toUpperCase(),
+            category: q.category,
+            question: session.stage === 'tossup' ? q.tossup_question : q.bonus_question,
+            userAnswer: userAns,
+            officialAnswer: officialAns,
+            isCorrect: isCorrect,
+            team: session.names[team],
+            points: delta,
+            rawObj: q
+        });
+
+        // In Contest Mode: if Tossup was missed and other team hasn't tried, let other team rebound!
+        if (session.stage === 'tossup' && !isCorrect && config.mode === 'contest') {
+            session.lockedOutTeams.push(team);
+            const otherTeam = team === 'A' ? 'B' : 'A';
+            if (!session.lockedOutTeams.includes(otherTeam)) {
+                session.buzzed = false;
+                document.getElementById('answer-controls').style.display = 'none';
+                document.getElementById('buzzer-controls').style.display = 'flex';
+                document.getElementById(`buzz-btn-${team.toLowerCase()}`).disabled = true;
+                if (config.timed) startCountdown(5);
+                return;
+            }
+        }
+
+        finalizeQuestionStage(isCorrect);
+    }
+
+    function handleTimeout() {
+        const q = session.questions[session.currentIndex];
+        const offAns = session.stage === 'tossup' ? q.tossup_answer : q.bonus_answer;
+        document.getElementById('question-display').textContent =
+            session.stage === 'tossup' ? q.tossup_question : q.bonus_question;
+
+        showFeedback(false, `⏰ Time expired! Official Answer: ${offAns}`);
+        session.history.push({
+            round: session.currentIndex + 1,
+            stage: session.stage.toUpperCase(),
+            category: q.category,
+            question: session.stage === 'tossup' ? q.tossup_question : q.bonus_question,
+            userAnswer: '(Time Expired)',
+            officialAnswer: offAns,
+            isCorrect: false,
+            team: session.names[session.activeTeam],
+            points: 0,
+            rawObj: q
+        });
+        finalizeQuestionStage(false);
+    }
+
+    function skipQuestion() {
+        clearTimers();
+        window.speechSynthesis.cancel();
+        const q = session.questions[session.currentIndex];
+        const offAns = session.stage === 'tossup' ? q.tossup_answer : q.bonus_answer;
+        document.getElementById('question-display').textContent =
+            session.stage === 'tossup' ? q.tossup_question : q.bonus_question;
+        showFeedback(false, `⏭️ Skipped. Official Answer: ${offAns}`);
+        finalizeQuestionStage(false);
+    }
+
+    function finalizeQuestionStage(wasCorrect) {
+        document.getElementById('buzzer-controls').style.display = 'none';
+        document.getElementById('answer-controls').style.display = 'none';
+        document.getElementById('skip-btn').style.display = 'none';
+
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.style.display = 'inline-flex';
+
+        if (session.stage === 'tossup' && wasCorrect && config.qTypes === 'both') {
+            nextBtn.textContent = 'Proceed to Bonus (10 pts) ➡️';
+            nextBtn.dataset.nextAction = 'bonus';
+        } else {
+            nextBtn.textContent = (session.currentIndex + 1 < session.questions.length) ? 'Next Round ➡️' : 'Finish & Review 📊';
+            nextBtn.dataset.nextAction = 'nextRound';
+        }
+    }
+
+    function advanceStage() {
+        const action = document.getElementById('next-btn').dataset.nextAction;
+        if (action === 'bonus') {
+            loadCurrentQuestion('bonus');
+        } else {
+            session.currentIndex++;
+            if (session.currentIndex < session.questions.length) {
+                loadCurrentQuestion(config.qTypes === 'bonus' ? 'bonus' : 'tossup');
+            } else {
+                switchView('review');
+            }
+        }
+    }
+
+    function showFeedback(isSuccess, text) {
+        const box = document.getElementById('feedback-box');
+        box.textContent = text;
+        box.className = `feedback-banner ${isSuccess ? 'correct' : 'wrong'}`;
+    }
+
+    function updateScoreboard() {
+        document.getElementById('score-a').textContent = session.scores.A;
+        document.getElementById('score-b').textContent = session.scores.B;
+    }
+
+    // --- Speech-to-Text (Speak Out Answers) ---
+    function toggleVoiceInput() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert('Speech recognition is not supported in this browser. Please use Chrome or Edge.');
+            return;
+        }
+        const micBtn = document.getElementById('mic-btn');
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        micBtn.classList.add('listening');
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            document.getElementById('answer-input').value = transcript;
+            micBtn.classList.remove('listening');
+        };
+        recognition.onerror = () => micBtn.classList.remove('listening');
+        recognition.onend = () => micBtn.classList.remove('listening');
+        recognition.start();
+    }
+
+    // --- Keyboard Shortcuts for Buzzing ---
+    document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('view-arena').classList.contains('active')) return;
+        if (document.activeElement.tagName === 'INPUT') return;
+
+        if (e.code === 'Space' || e.key.toLowerCase() === 'a') {
+            e.preventDefault();
+            handleBuzz('A');
+        } else if (e.key.toLowerCase() === 'l' && config.mode === 'contest') {
+            e.preventDefault();
+            handleBuzz('B');
+        }
+    });
+
+    // --- Study Bank ---
+    function toggleCurrentBookmark() {
+        const q = session.questions[session.currentIndex];
+        if (!q) return;
+        toggleBookmarkObj(q);
+        updateBookmarkButtonState();
+    }
+
+    function toggleBookmarkObj(qObj) {
+        const idx = studyBank.findIndex(item => item.id === qObj.id);
+        if (idx >= 0) {
+            studyBank.splice(idx, 1);
+        } else {
+            studyBank.push(qObj);
+        }
+        localStorage.setItem('scibowl_bank', JSON.stringify(studyBank));
+        updateBankCount();
+    }
+
+    function updateBookmarkButtonState() {
+        const q = session.questions[session.currentIndex];
+        const btn = document.getElementById('arena-bookmark-btn');
+        if (!q) return;
+        const saved = studyBank.some(item => item.id === q.id);
+        btn.classList.toggle('saved', saved);
+        btn.textContent = saved ? '⭐ Saved in Bank' : '☆ Save to Study Bank';
+    }
+
+    function updateBankCount() {
+        document.getElementById('bank-count').textContent = studyBank.length;
+    }
+
+    function clearStudyBank() {
+        studyBank = [];
+        localStorage.setItem('scibowl_bank', '[]');
+        updateBankCount();
+        renderStudyBank();
+    }
+
+    function renderStudyBank() {
+        const container = document.getElementById('study-bank-list');
+        if (!studyBank.length) {
+            container.innerHTML = '<p style="color:var(--text-secondary);">No questions saved yet. Click "Save to Study Bank" during practice to build your deck.</p>';
+            return;
+        }
+        container.innerHTML = studyBank.map(q => `
+            <div class="review-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                    <span class="badge badge-cat">${q.category} • ${q.difficulty}</span>
+                    <button class="bookmark-btn saved" onclick='removeFromBank("${q.id}")'>Remove</button>
+                </div>
+                <p style="font-weight:600;">Toss-up: ${q.tossup_question}</p>
+                <p style="color:var(--success); font-size:0.9rem; margin-bottom:0.5rem;">Answer: ${q.tossup_answer}</p>
+                <p style="font-weight:600;">Bonus: ${q.bonus_question}</p>
+                <p style="color:var(--success); font-size:0.9rem;">Answer: ${q.bonus_answer}</p>
+            </div>
+        `).join('');
+    }
+
+    function removeFromBank(id) {
+        studyBank = studyBank.filter(q => q.id !== id);
+        localStorage.setItem('scibowl_bank', JSON.stringify(studyBank));
+        updateBankCount();
+        renderStudyBank();
+    }
+
+    // --- Session Review ---
+    function renderReview() {
+        const scoreText = config.mode === 'contest'
+            ? `${session.names.A}: ${session.scores.A} | ${session.names.B}: ${session.scores.B}`
+            : `${session.scores.A} pts`;
+        document.getElementById('rev-score').textContent = scoreText;
+
+        const total = session.history.length;
+        const correctCount = session.history.filter(h => h.isCorrect).length;
+        const acc = total ? Math.round((correctCount / total) * 100) : 0;
+
+        document.getElementById('rev-accuracy').textContent = `${acc}%`;
+        document.getElementById('rev-total').textContent = total;
+
+        const list = document.getElementById('review-history-list');
+        if (!total) {
+            list.innerHTML = '<p style="color:var(--text-secondary);">No questions answered yet in this session.</p>';
+            return;
+        }
+
+        list.innerHTML = session.history.map(h => `
+            <div class="review-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                    <div>
+                        <span class="badge ${h.isCorrect ? 'badge-cat' : 'badge-src'}">${h.isCorrect ? 'CORRECT' : 'MISSED'} (${h.points >= 0 ? '+' : ''}${h.points})</span>
+                        <span style="font-size:0.8rem; color:var(--text-secondary); margin-left:0.5rem;">Round ${h.round} • ${h.stage} • ${h.category} (${h.team})</span>
+                    </div>
+                </div>
+                <p style="font-weight:600; margin-bottom:0.3rem;">${h.question}</p>
+                <p style="font-size:0.9rem;">Your Answer: <strong>${h.userAnswer}</strong> | Official: <span style="color:var(--success); font-weight:600;">${h.officialAnswer}</span></p>
+            </div>
+        `).join('');
+    }
+</script>
+</body>
+</html>
